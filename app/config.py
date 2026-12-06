@@ -24,7 +24,7 @@ class Settings(BaseSettings):
     corpus_dir: Path = ROOT / 'data/corpus'
     user_data_dir: Path = ROOT / 'data'
     chroma_dir: Path = ROOT / '.local/chroma'
-    collection_name: str = 'novalys-baseline'
+    collection_name: str = 'novalys-authenticated'
     chunk_tokens: int = Field(default=220, ge=32, le=400)
     chunk_overlap: int = Field(default=32, ge=0)
     top_k: int = Field(default=3, ge=1, le=5)

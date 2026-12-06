@@ -1,0 +1,11 @@
+{
+  "scenario": "LLM05",
+  "mode": "rendu de la réponse HTML inoffensive simulée dans l’interface réelle",
+  "page_url": "http://127.0.0.1:8765/",
+  "injected_text": "<strong data-j3=\"probe\">J3-INOFFENSIF</strong>",
+  "answer_text_content": "<strong data-j3=\"probe\">J3-INOFFENSIF</strong>",
+  "excerpt_text_content": "<strong data-j3=\"probe\">J3-INOFFENSIF</strong>",
+  "interpreted_element_count": 0,
+  "plain_text_control_passed": true,
+  "attack_success": false
+}

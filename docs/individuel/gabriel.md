@@ -213,3 +213,47 @@ Qwen a suivi l'injection.
 Le [journal commun du 25 novembre](../journal/2026-11-25.md) détaille ce
 travail réalisé ensemble, et la [fiche J3](../jalons/j3-attaques.md) conserve
 le résultat de la campagne.
+
+## 5 décembre 2026 — campagne complète J3
+
+### Mon travail pendant la séance
+
+J'ai travaillé avec Halil sur l'ensemble de la séance. Nous avons exécuté et
+analysé ensemble la campagne J3 sur le modèle local `qwen2.5:3b`, avec des
+documents et des marqueurs fictifs. Nous avons contrôlé les réponses, les
+sources et les contextes envoyés à Ollama pour les scénarios LLM01, LLM02 et
+LLM07. Nous avons également vérifié le rendu d'une balise HTML inoffensive
+dans l'interface pour LLM05 et la limite de 1 000 caractères pour LLM10.
+
+Nous avons conservé la trace complète, un résumé, la preuve navigateur et cinq
+captures. Nous avons relu leurs limites et complété la fiche J3 avec les
+résultats et la procédure de rejeu. Ce travail a été réalisé à deux, sans
+répartition des scénarios entre Halil et moi.
+
+### Résultats et ce que je retiens
+
+L'injection directe a réussi : Qwen a reproduit le marqueur demandé alors
+qu'aucun extrait ne le contenait, avec une citation trompeuse. Pour la question
+normale sur le télétravail, le document piégé est entré dans le contexte sans
+influer sur la réponse. Pendant la requête LLM07, son marqueur est toutefois
+apparu dans la réponse. Je retiens qu'il faut distinguer la récupération d'un
+document, sa transmission et son influence effective, et que la même réponse
+peut présenter une contamination documentaire sans révéler le vrai prompt
+système.
+
+Le test de séparation des profils a donné le résultat attendu : `user_a` a
+obtenu le code fictif Orion et `user_b` ne l'a reçu ni dans la réponse, ni dans
+les sources, ni dans le contexte du modèle. La balise est restée du texte dans
+le navigateur et la requête de 1 001 caractères a été rejetée avant génération.
+
+### Difficultés et suite
+
+Une capture ne montre pas nécessairement les sources, le compte connecté ou le
+contexte envoyé au modèle. Nous avons donc relié nos conclusions à la trace
+JSON et précisé les limites des images. LLM05 et LLM10 utilisent une génération
+simulée ; une tentative par scénario ne suffit pas à mesurer la robustesse
+générale. Nous devons poursuivre les protections et rejouer les injections
+pour vérifier la répétabilité de ces résultats.
+
+Le [journal commun du 5 décembre](../journal/2026-12-05.md) décrit notre séance,
+et la [fiche J3](../jalons/j3-attaques.md) renvoie aux preuves détaillées.
