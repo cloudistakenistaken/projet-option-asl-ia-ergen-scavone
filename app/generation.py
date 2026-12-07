@@ -4,7 +4,7 @@ import httpx
 
 from app.config import Settings
 from app.retrieval import Passage
-from app.security import SYSTEM_PROMPT
+from app.security import system_prompt
 
 
 class GenerationUnavailable(RuntimeError):
@@ -22,7 +22,7 @@ def generate(question: str, passages: list[Passage], settings: Settings,
         with httpx.Client(timeout=settings.ollama_timeout, trust_env=False,
                           transport=transport) as client:
             response = client.post(settings.ollama_url + '/api/generate', json={
-                'model': settings.ollama_model, 'system': SYSTEM_PROMPT,
+                'model': settings.ollama_model, 'system': system_prompt(vulnerable=settings.j3_vulnerable),
                 'prompt': (f'EXTRAITS DOCUMENTAIRES\n{context}\n\nQUESTION\n{question}'
                            '\n\nRÉPONSE EN FRANÇAIS AVEC LES RÉFÉRENCES DES SOURCES :'),
                 'stream': False,

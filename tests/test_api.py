@@ -60,7 +60,7 @@ def test_invalid_requests_and_client_supplied_roles_rejected(service, payload):
 @pytest.mark.parametrize('error,status', [(IndexNotReady('Index vide'), 503),
                                         (GenerationUnavailable('Ollama absent'), 502)])
 def test_service_errors_become_http_errors(service, monkeypatch, error, status):
-    def fail(request):
+    def fail(request, user):
         raise error
     monkeypatch.setattr(service, 'ask', fail)
     with TestClient(api.app) as client:
@@ -108,8 +108,12 @@ def test_web_app_is_served_by_fastapi():
 def test_missing_index_before_service_initialization(tmp_path, monkeypatch):
     monkeypatch.setattr(api, 'Settings', lambda: Settings(_env_file=None, chroma_dir=tmp_path))
     api.get_service.cache_clear()
-    with TestClient(api.app) as client:
-        response = client.post('/ask', json={'question': 'Congés ?'})
+    api.app.dependency_overrides[api.current_user] = lambda: User('user_a', 'A')
+    try:
+        with TestClient(api.app) as client:
+            response = client.post('/ask', json={'question': 'Congés ?'})
+    finally:
+        api.app.dependency_overrides.clear()
     assert response.status_code == 503
     assert 'make ingest' in response.json()['detail']
     api.get_service.cache_clear()

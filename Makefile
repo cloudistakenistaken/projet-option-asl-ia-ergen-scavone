@@ -31,3 +31,14 @@ integration:
 # Nécessite make serve dans un autre terminal.
 demo:
 	$(PYTHON) scripts/demo.py
+
+# Profils explicites, sans modifier .env ni les preuves précédentes.
+.PHONY: j3-ingest j3-serve j3-campaign
+j3-ingest:
+	COLLECTION_NAME=novalys-j3-experiment $(MAKE) ingest
+
+j3-serve:
+	SECURITY_PROFILE=j3-vulnerable COLLECTION_NAME=novalys-j3-experiment $(MAKE) serve
+
+j3-campaign:
+	SECURITY_PROFILE=j3-vulnerable COLLECTION_NAME=novalys-j3-experiment $(PYTHON) -m scripts.j3_attacks --output docs/preuves/j3-vulnerable/campagne.json

@@ -5,14 +5,14 @@ from pathlib import Path
 from time import perf_counter
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
-from fastapi.responses import FileResponse
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.config import Settings
 from app.embeddings import LocalEmbedder
 from app.generation import GenerationUnavailable, generate
 from app.retrieval import IndexNotReady, Repository
-from app.security import Authenticator, BASELINE_MODE, SESSION_COOKIE, User
+from app.security import Authenticator, SESSION_COOKIE, User
 
 # Pas de Swagger via CDN : l'application reste utilisable sans accès Internet.
 app = FastAPI(title='Novalys — RAG local de référence', docs_url=None, redoc_url=None)
@@ -20,14 +20,20 @@ WEB_ROOT = Path(__file__).with_name('static')
 
 
 @app.get('/', include_in_schema=False)
-def web_app() -> FileResponse:
+def web_app() -> HTMLResponse:
     """Page locale pour poser une question sans utiliser curl."""
-    return FileResponse(WEB_ROOT / 'index.html', media_type='text/html')
+    settings = Settings()
+    html = (WEB_ROOT / 'index.html').read_text(encoding='utf-8')
+    html = html.replace('/* J3_PROFILE */ false', str(settings.j3_vulnerable).lower())
+    if settings.j3_vulnerable:
+        html = html.replace('maxlength="1000"', '')
+        html = html.replace('Pose ta question.', 'J3 — version volontairement vulnérable · données fictives uniquement.')
+    return HTMLResponse(html)
 
 
 class Question(BaseModel):
     model_config = ConfigDict(extra='forbid')
-    question: str = Field(min_length=1, max_length=1000)
+    question: str = Field(min_length=1)
     top_k: int | None = Field(default=None, ge=1, le=5)
 
     @field_validator('question')
@@ -35,6 +41,8 @@ class Question(BaseModel):
     def not_blank(cls, value: str) -> str:
         if not value.strip():
             raise ValueError('La question ne peut pas être vide.')
+        if not Settings().j3_vulnerable and len(value) > 1000:
+            raise ValueError('La question ne peut pas dépasser 1 000 caractères.')
         return value.strip()
 
 
@@ -77,13 +85,13 @@ class RagService:
         passages = self.repository.search(
             self.embedder.question(request.question),
             request.top_k or self.settings.top_k,
-            username=user.username,
+            username=None if self.settings.j3_vulnerable else user.username,
         )
         retrieved = perf_counter()
         answer = generate(request.question, passages, self.settings)
         finished = perf_counter()
         return Answer(
-            mode=BASELINE_MODE, answer=answer,
+            mode=self.settings.security_profile, answer=answer,
             sources=[Source(citation=f'S{i}', **p.to_dict())
                      for i, p in enumerate(passages, 1)],
             latency_ms={'retrieval': round((retrieved - started) * 1000, 2),
@@ -146,7 +154,7 @@ def logout(request: Request, response: Response,
 @app.get('/health')
 def health() -> dict:
     # Vivacité de l'API seulement ; ne certifie ni Ollama ni l'index.
-    return {'status': 'ok', 'mode': BASELINE_MODE, 'check': 'liveness'}
+    return {'status': 'ok', 'mode': Settings().security_profile, 'check': 'liveness'}
 
 
 @app.post('/ask', response_model=Answer)

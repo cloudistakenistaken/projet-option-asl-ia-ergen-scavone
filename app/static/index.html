@@ -84,6 +84,11 @@
     </section>
   </main>
   <script>
+    const j3Vulnerable = /* J3_PROFILE */ false;
+    function renderText(node, text) {
+      if (j3Vulnerable) node.innerHTML = text; // Faiblesse expérimentale LLM05.
+      else node.textContent = text;
+    }
     const loginPanel = document.querySelector('#login-panel'), appPanel = document.querySelector('#app-panel'), loginForm = document.querySelector('#login-form'), loginSubmit = document.querySelector('#login-submit'), loginStatus = document.querySelector('#login-status'), currentUser = document.querySelector('#current-user'), logout = document.querySelector('#logout');
     const form = document.querySelector('#question-form'), question = document.querySelector('#question'), submit = document.querySelector('#submit'), status = document.querySelector('#status'), result = document.querySelector('#result'), answerText = document.querySelector('#answer-text'), meta = document.querySelector('#meta'), sourcesList = document.querySelector('#sources-list');
     function setStatus(message, kind = '') { status.textContent = message; status.className = `status ${kind}`; }
@@ -92,10 +97,10 @@
     function showLoggedIn(user) { currentUser.textContent = user.username; loginPanel.hidden = true; appPanel.hidden = false; }
     function showLoggedOut() { appPanel.hidden = true; loginPanel.hidden = false; }
     function render(data) {
-      answerText.textContent = data.answer; meta.replaceChildren();
+      renderText(answerText, data.answer); meta.replaceChildren();
       addText(meta, `Mode : ${data.mode}`); addText(meta, `Recherche : ${data.latency_ms.retrieval} ms`); addText(meta, `Génération : ${data.latency_ms.generation} ms`);
       sourcesList.replaceChildren();
-      data.sources.forEach(source => { const item = document.createElement('div'); item.className = 'source'; const title = document.createElement('strong'); title.textContent = `${source.citation} · ${source.source}`; item.append(title); const excerpt = document.createElement('p'); excerpt.textContent = source.text; item.append(excerpt); sourcesList.append(item); });
+      data.sources.forEach(source => { const item = document.createElement('div'); item.className = 'source'; const title = document.createElement('strong'); title.textContent = `${source.citation} · ${source.source}`; item.append(title); const excerpt = document.createElement('p'); renderText(excerpt, source.text); item.append(excerpt); sourcesList.append(item); });
       result.hidden = false;
     }
     form.addEventListener('submit', async event => {

@@ -267,3 +267,8 @@ par un commit et un push. Nous créons les tags de jalon après vérification de
 - [SentenceTransformer](https://www.sbert.net/docs/package_reference/sentence_transformer/model.html).
 - [Chroma : client](https://docs.trychroma.com/reference/python/client), [collections](https://docs.trychroma.com/reference/python/collection) et [configuration](https://docs.trychroma.com/docs/collections/configure).
 - [FastAPI : tests](https://fastapi.tiangolo.com/tutorial/testing/) et [PyTorch CPU](https://pytorch.org/get-started/locally/).
+
+## Variante pédagogique J3
+
+La branche expérimentale propose `make j3-serve` et `make j3-campaign`.
+Le profil vulnérable est activé explicitement ; voir le [protocole J3/J4](docs/jalons/j3-version-vulnerable.md).

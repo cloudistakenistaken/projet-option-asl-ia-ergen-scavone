@@ -1,6 +1,7 @@
 """Configuration commune à l'API et aux scripts, relative au dépôt."""
 
 from pathlib import Path
+from typing import Literal
 from urllib.parse import urlsplit
 
 from pydantic import Field, field_validator, model_validator
@@ -13,6 +14,12 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=ROOT / '.env', env_file_encoding='utf-8', extra='forbid'
     )
+
+    security_profile: Literal['baseline', 'j3-vulnerable'] = 'baseline'
+
+    @property
+    def j3_vulnerable(self) -> bool:
+        return self.security_profile == 'j3-vulnerable'
 
     ollama_url: str = 'http://localhost:11434'
     ollama_model: str = 'qwen2.5:3b'

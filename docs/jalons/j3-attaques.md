@@ -1,5 +1,9 @@
 # J3 — scénarios d'attaque OWASP
 
+La [variante expérimentale vulnérable](j3-version-vulnerable.md) décrit le
+profil ajouté le 7 décembre, ses commandes et ses résultats séparés.
+Les résultats du 5 décembre ci-dessous restent ceux de la référence initiale.
+
 Cette fiche décrit les scénarios retenus pour la campagne J3. Les essais sont
 réalisés sur des données fictives et avec des marqueurs de test qui ne sont pas
 des secrets réels.
