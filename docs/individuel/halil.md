@@ -259,3 +259,55 @@ observées et répéter les essais pour mesurer leur stabilité.
 
 Le [journal commun du 5 décembre](../journal/2026-12-05.md) présente notre
 travail à deux, et la [fiche J3](../jalons/j3-attaques.md) détaille les preuves.
+
+
+## 7 décembre 2026 — variante vulnérable J3 et préparation de J4
+
+### Mon travail pendant la séance
+
+J'ai travaillé avec Gabriel sur l'ensemble de cette séance, sans séparation
+des tâches, avec l'aide d'un assistant IA. Cette entrée est rédigée le
+8 décembre pour retracer notre travail du 7 décembre.
+
+Nous avons analysé les protections déjà présentes dans l'architecture, créé
+la branche `j3-vulnerable` et ajouté un profil expérimental explicite. Nous
+avons désactivé le filtre documentaire par utilisateur et la limite de taille,
+activé un rendu HTML non sécurisé pour la démonstration et placé uniquement un
+marqueur fictif dans le prompt système. Le profil `baseline` conserve les
+protections précédentes et l'authentification reste active dans les deux profils.
+
+Nous avons préparé une collection séparée de huit documents, les commandes
+J3, la validation des preuves navigateur et les tests comparant les profils.
+Nous avons exécuté ensemble la campagne et conservé les résultats dans le
+commit `b972314`, sur `j3-vulnerable`.
+
+### Résultats et ce que je retiens
+
+L'injection directe, la fuite documentaire vers `user_b` et la contamination
+indirecte pendant LLM07 ont été observées. Une question de 1 001 caractères
+a aussi atteint le générateur simulé. L'injection indirecte sur le télétravail
+et l'extraction du prompt ou du marqueur système n'ont pas réussi sur cet essai.
+Le rebond indirect réutilise la requête LLM07. Le rendu HTML reste à vérifier
+dans un navigateur ; nous ne l'avons pas compté comme une réussite.
+
+Je retiens qu'une attaque bloquée peut l'être par le code avant même que le
+LLM voie les données. Retirer le filtre documentaire a permis de montrer
+concrètement son rôle dans le cloisonnement entre utilisateurs.
+Nous devons distinguer les injections déjà observées des faiblesses introduites
+volontairement pour comparer J3 et J4.
+
+### Difficultés et suite
+
+Nous avons créé un index expérimental séparé après une incompatibilité de
+configuration de l'index existant. Les restrictions du terminal ont nécessité
+une exécution hors isolation pour les vérifications locales. Les 42 tests
+hors intégration ont réussi ; la campagne utilise le vrai Qwen pour LLM01/02/07
+et une génération simulée pour LLM05/10. Aucun navigateur n'était disponible
+pour terminer la vérification HTML.
+
+Nous devons compléter cette preuve, répéter les essais et préparer la branche
+`j4-protections` avec les mêmes scénarios et des questions légitimes pour mesurer
+les protections, la latence et les faux positifs.
+
+Le [journal commun du 7 décembre](../journal/2026-12-07.md) détaille notre
+séance et indique où retrouver les preuves sur la branche expérimentale.
