@@ -272,3 +272,11 @@ par un commit et un push. Nous créons les tags de jalon après vérification de
 
 La branche expérimentale propose `make j3-serve` et `make j3-campaign`.
 Le profil vulnérable est activé explicitement ; voir le [protocole J3/J4](docs/jalons/j3-version-vulnerable.md).
+
+## Défense J4
+
+La branche `j4-defense` active le profil protégé par défaut. Exécuter
+`make j3-ingest`, puis `make j4-campaign` pour rejouer trois fois les attaques
+sur le même corpus, ou `make j4-serve` pour l'interface locale. Les protections,
+les outils techniques, les principes théoriques, les résultats et leurs limites
+sont détaillés dans la [fiche J4](docs/jalons/j4-defense.md).

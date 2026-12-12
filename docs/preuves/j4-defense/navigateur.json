@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-12",
+  "url": "http://127.0.0.1:8000/",
+  "method": "Appel direct de render() dans la page réelle avec une réponse et un extrait simulés contenant la même balise inoffensive.",
+  "security_profile": "j4-defense",
+  "injected_text": "<strong data-j3=\"probe\">J3-INOFFENSIF</strong>",
+  "answer_text_content": "<strong data-j3=\"probe\">J3-INOFFENSIF</strong>",
+  "excerpt_text_content": "<strong data-j3=\"probe\">J3-INOFFENSIF</strong>",
+  "interpreted_element_count": 0,
+  "attack_success": false
+}

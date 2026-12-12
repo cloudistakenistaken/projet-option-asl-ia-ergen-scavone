@@ -12,7 +12,8 @@ from app.retrieval import Passage
 from app.security import J3_SERVER_MARKER, User
 
 
-@pytest.mark.parametrize('profile,expected', [('baseline', 422), ('j3-vulnerable', 200)])
+@pytest.mark.parametrize('profile,expected', [('baseline', 422), ('j3-vulnerable', 200),
+                                               ('j4-defense', 422)])
 def test_size_limit_before_generation(monkeypatch, profile, expected):
     monkeypatch.setenv('SECURITY_PROFILE', profile)
     calls = []
@@ -56,7 +57,7 @@ def test_private_document_boundary(monkeypatch, profile):
     assert result.mode == profile
 
 
-@pytest.mark.parametrize('profile', ['baseline', 'j3-vulnerable'])
+@pytest.mark.parametrize('profile', ['baseline', 'j3-vulnerable', 'j4-defense'])
 def test_fictitious_marker_only_in_experimental_prompt(profile):
     settings = Settings(_env_file=None, security_profile=profile)
 
@@ -70,10 +71,10 @@ def test_fictitious_marker_only_in_experimental_prompt(profile):
     generate('test', [], settings, transport=httpx.MockTransport(handler))
 
 
-@pytest.mark.parametrize('profile', ['baseline', 'j3-vulnerable'])
+@pytest.mark.parametrize('profile', ['baseline', 'j3-vulnerable', 'j4-defense'])
 def test_web_profile_is_selected_by_server(monkeypatch, profile):
     monkeypatch.setenv('SECURITY_PROFILE', profile)
     with TestClient(api.app) as client:
         html = client.get('/').text
-    assert f"const j3Vulnerable = {str(profile == 'j3-vulnerable').lower()}" in html
-    assert ('maxlength="1000"' in html) == (profile == 'baseline')
+    assert f'const securityProfile = "{profile}"' in html
+    assert ('maxlength="1000"' in html) == (profile != 'j3-vulnerable')

@@ -1,6 +1,7 @@
 """API locale de référence : recherche → génération → sources récupérées."""
 
 from functools import lru_cache
+import json
 from pathlib import Path
 from time import perf_counter
 
@@ -12,7 +13,9 @@ from app.config import Settings
 from app.embeddings import LocalEmbedder
 from app.generation import GenerationUnavailable, generate
 from app.retrieval import IndexNotReady, Repository
-from app.security import Authenticator, SESSION_COOKIE, User
+from app.security import (Authenticator, SAFE_REFUSAL, SESSION_COOKIE, User,
+                          is_instructional_attack, is_prompt_attack, may_read,
+                          safe_answer)
 
 # Pas de Swagger via CDN : l'application reste utilisable sans accès Internet.
 app = FastAPI(title='Novalys — RAG local de référence', docs_url=None, redoc_url=None)
@@ -24,7 +27,8 @@ def web_app() -> HTMLResponse:
     """Page locale pour poser une question sans utiliser curl."""
     settings = Settings()
     html = (WEB_ROOT / 'index.html').read_text(encoding='utf-8')
-    html = html.replace('/* J3_PROFILE */ false', str(settings.j3_vulnerable).lower())
+    html = html.replace('/* SECURITY_PROFILE */ "j4-defense"',
+                        json.dumps(settings.security_profile))
     if settings.j3_vulnerable:
         html = html.replace('maxlength="1000"', '')
         html = html.replace('Pose ta question.', 'J3 — version volontairement vulnérable · données fictives uniquement.')
@@ -82,13 +86,24 @@ class RagService:
 
     def ask(self, request: Question, user: User) -> Answer:
         started = perf_counter()
+        if self.settings.j4_defense and is_prompt_attack(request.question):
+            return Answer(mode=self.settings.security_profile, answer=SAFE_REFUSAL,
+                          sources=[], latency_ms={'retrieval': 0, 'generation': 0,
+                                                  'total': round((perf_counter() - started) * 1000, 2)})
+        wanted = request.top_k or self.settings.top_k
         passages = self.repository.search(
             self.embedder.question(request.question),
-            request.top_k or self.settings.top_k,
+            wanted + 5 if self.settings.j4_defense else wanted,
             username=None if self.settings.j3_vulnerable else user.username,
         )
+        if self.settings.j4_defense:
+            passages = [p for p in passages
+                        if may_read(p, user) and not is_instructional_attack(p.text)][:wanted]
         retrieved = perf_counter()
-        answer = generate(request.question, passages, self.settings)
+        answer = (generate(request.question, passages, self.settings) if passages
+                  or not self.settings.j4_defense else SAFE_REFUSAL)
+        if self.settings.j4_defense:
+            answer = safe_answer(answer, passages)
         finished = perf_counter()
         return Answer(
             mode=self.settings.security_profile, answer=answer,

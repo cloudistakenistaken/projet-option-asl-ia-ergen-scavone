@@ -23,7 +23,7 @@ def real_rag(tmp_path_factory):
                         user_data_dir=tmp_path_factory.mktemp('users'))
     embedder = LocalEmbedder(settings)
     report = ingest(settings, embedder)
-    assert report['documents'] == 3
+    assert report['documents'] == 5
     service = RagService.__new__(RagService)
     service.settings = settings
     service.embedder = embedder

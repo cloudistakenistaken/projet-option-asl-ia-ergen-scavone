@@ -84,7 +84,8 @@
     </section>
   </main>
   <script>
-    const j3Vulnerable = /* J3_PROFILE */ false;
+    const securityProfile = /* SECURITY_PROFILE */ "j4-defense";
+    const j3Vulnerable = securityProfile === 'j3-vulnerable';
     function renderText(node, text) {
       if (j3Vulnerable) node.innerHTML = text; // Faiblesse expérimentale LLM05.
       else node.textContent = text;

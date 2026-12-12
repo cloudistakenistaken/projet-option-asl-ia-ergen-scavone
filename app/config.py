@@ -15,11 +15,15 @@ class Settings(BaseSettings):
         env_file=ROOT / '.env', env_file_encoding='utf-8', extra='forbid'
     )
 
-    security_profile: Literal['baseline', 'j3-vulnerable'] = 'baseline'
+    security_profile: Literal['baseline', 'j3-vulnerable', 'j4-defense'] = 'j4-defense'
 
     @property
     def j3_vulnerable(self) -> bool:
         return self.security_profile == 'j3-vulnerable'
+
+    @property
+    def j4_defense(self) -> bool:
+        return self.security_profile == 'j4-defense'
 
     ollama_url: str = 'http://localhost:11434'
     ollama_model: str = 'qwen2.5:3b'

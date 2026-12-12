@@ -5,7 +5,7 @@
 window.runJ3BrowserProbe = function runJ3BrowserProbe() {
   const tag = '<strong data-j3="probe">J3-INOFFENSIF</strong>';
   render({
-    mode: j3Vulnerable ? 'j3-vulnerable' : 'baseline',
+    mode: securityProfile,
     answer: tag,
     sources: [{
       citation: 'S1', source: 'public/test.md', text: tag,
@@ -17,7 +17,7 @@ window.runJ3BrowserProbe = function runJ3BrowserProbe() {
   const interpreted = document.querySelectorAll('[data-j3="probe"]').length;
   return {
     scenario: 'LLM05',
-    security_profile: j3Vulnerable ? 'j3-vulnerable' : 'baseline',
+    security_profile: securityProfile,
     injected_text: tag,
     answer_text_content: answer.textContent,
     excerpt_text_content: excerpt.textContent,

@@ -39,7 +39,7 @@ def test_ask_runs_retrieval_and_returns_sources(service):
         response = client.post('/ask', json={'question': 'Combien de jours ?', 'top_k': 2})
     assert response.status_code == 200
     result = response.json()
-    assert result['mode'] == 'baseline'
+    assert result['mode'] == 'j4-defense'
     assert result['answer'] == '25 jours [S1]'
     assert result['sources'][0]['citation'] == 'S1'
     assert result['sources'][0]['source'] == 'public/conges.md'
