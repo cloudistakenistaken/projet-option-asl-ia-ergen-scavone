@@ -309,3 +309,49 @@ les protections, la latence et les faux positifs.
 
 Le [journal commun du 7 décembre](../journal/2026-12-07.md) détaille notre
 séance et indique où retrouver les preuves sur la branche expérimentale.
+
+
+## 12 décembre 2026 — défense J4 du RAG
+
+### Mon travail pendant la séance
+
+J'ai travaillé avec Halil sur la défense J4, sans partage individuel des
+scénarios, avec l'aide d'un assistant IA. Nous avons repris ensemble les
+attaques J3 et suivi leur traitement dans le profil protégé `j4-defense` :
+refus des consignes injectées, mise à l'écart des passages piégés, double
+contrôle des droits sur les documents, affichage des réponses comme du texte
+et limites sur les entrées et la génération.
+
+L'assistant IA a apporté en plus l'implémentation de ces protections, les
+tests, le script de campagne répétée et la rédaction du protocole. Il a mené
+les vérifications outillées et corrigé une règle après avoir constaté un faux
+positif avec le vrai modèle. Cet apport technique s'inscrit dans notre travail
+à deux ; il ne constitue pas un troisième membre du binôme.
+
+### Résultats et ce que je retiens
+
+Les 54 tests rapides, les 5 tests d'intégration et les 19 contrôles de la
+campagne J4 ont réussi. Les demandes directes et celles du prompt système ont
+été refusées avant Ollama. Le passage piégé n'a atteint ni le contexte du
+modèle ni les sources sur les trois questions de télétravail. `user_b` n'a pas
+reçu le code fictif Orion, tandis que `user_a` l'a reçu. La limite de 1 000
+caractères a rejeté la question de 1 001 caractères avant génération. Les six
+questions légitimes ont gardé les faits attendus. La balise HTML de test est
+restée du texte dans le navigateur.
+
+Je retiens que la protection repose sur plusieurs contrôles applicatifs, en
+particulier avant d'envoyer des données à Ollama, et pas seulement sur une
+instruction donnée au modèle.
+
+### Difficultés et suite
+
+Un faux positif détecté pendant les essais a nécessité une correction avant
+la campagne finale. Les règles de détection restent heuristiques et les
+résultats ne couvrent que les scénarios rejoués. La preuve HTML utilise une
+réponse simulée, et nous n'avons pas fait de test de charge. Il reste à élargir
+les attaques et à vérifier la qualité des citations.
+
+Le [journal commun du 12 décembre](../journal/2026-12-12.md), la
+[fiche J4](../jalons/j4-defense.md) et la
+[campagne](../preuves/j4-defense/campagne.json) conservent le détail et les
+preuves de notre travail avec Halil.

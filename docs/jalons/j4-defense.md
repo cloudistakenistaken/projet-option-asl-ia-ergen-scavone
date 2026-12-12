@@ -90,4 +90,7 @@ froid ou une charge concurrente.
 - La preuve LLM05 est un essai navigateur ; l'attaque LLM10 n'a pas été soumise
   à une campagne de charge.
 
-Aucun journal de séance J4 n'est créé à ce stade.
+Le [journal commun du 12 décembre](../journal/2026-12-12.md) et les journaux
+individuels de [Halil](../individuel/halil.md) et de
+[Gabriel](../individuel/gabriel.md) retracent le travail mené à deux, avec
+l'apport technique de l'assistant IA.
