@@ -86,6 +86,10 @@
   <script>
     const securityProfile = /* SECURITY_PROFILE */ "j4-defense";
     const j3Vulnerable = securityProfile === 'j3-vulnerable';
+    if (securityProfile === 'j4-defense') {
+      document.title = 'J4 défense · Novalys';
+      document.querySelector('.eyebrow').textContent = 'Novalys · J4 défense';
+    }
     function renderText(node, text) {
       if (j3Vulnerable) node.innerHTML = text; // Faiblesse expérimentale LLM05.
       else node.textContent = text;

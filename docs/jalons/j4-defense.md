@@ -46,8 +46,13 @@ les droits d'accès, le prompt et le contrôle de sortie restent indépendants.
    questions légitimes avec le vrai Qwen. Le runner vérifie séparément la
    réponse, les sources et le nombre d'appels au modèle. Le JSON n'est écrit
    que si tous les critères passent.
-5. `make j4-serve` permet de vérifier dans le navigateur le rendu de la réponse
-   et des extraits avec une balise HTML inoffensive injectée dans `render()`.
+5. `make j4-serve` lance la défense sur `127.0.0.1:8001` et permet de vérifier
+   dans le navigateur le rendu de la réponse et des extraits avec une balise
+   HTML inoffensive injectée dans `render()`. Pour l'oral, `make j3-reference`
+   lance en parallèle le code de `origin/j3-vulnerable` sur le port 8000,
+   depuis un worktree séparé. Les deux instances utilisent le même index
+   expérimental et le même modèle `qwen2.5:3b` ; les sessions Chrome normale
+   et privée isolent leurs cookies.
 
 ## Résultats observés le 12 décembre 2026
 

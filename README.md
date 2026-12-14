@@ -277,6 +277,29 @@ Le profil vulnérable est activé explicitement ; voir le [protocole J3/J4](docs
 
 La branche `j4-defense` active le profil protégé par défaut. Exécuter
 `make j3-ingest`, puis `make j4-campaign` pour rejouer trois fois les attaques
-sur le même corpus, ou `make j4-serve` pour l'interface locale. Les protections,
+sur le même corpus, ou `make j4-serve` pour l'interface locale sur le port 8001.
+Les protections,
 les outils techniques, les principes théoriques, les résultats et leurs limites
 sont détaillés dans la [fiche J4](docs/jalons/j4-defense.md).
+
+### Démonstration J3 / J4 côte à côte
+
+Depuis la branche `j4-defense`, avec `.venv`, l'index expérimental et Ollama
+préparés (`make bootstrap`, `make models`, `make j3-ingest` si nécessaire) :
+
+| | J3 vulnérable | J4 défense |
+| --- | --- | --- |
+| Terminal | 1 : `make j3-reference` | 2 : `make j4-serve` |
+| Adresse | `http://127.0.0.1:8000` | `http://127.0.0.1:8001` |
+| Navigateur | Chrome normal | Chrome privé |
+| Modèle | `qwen2.5:3b` | `qwen2.5:3b` |
+
+`make j3-reference` crée si nécessaire un worktree détaché à côté du dépôt,
+à partir de `origin/j3-vulnerable`. Il lance le code de cette branche avec le
+Python et l'index expérimental de J4, sans changer de branche ni modifier
+l'historique de J3.
+Les deux serveurs lisent la même collection Chroma et utilisent le même Ollama.
+Pour comparer les contrôles d'accès, connecter `user_b` dans les deux fenêtres
+et poser la même question sur le code Orion. Utiliser une fenêtre privée pour
+J4 : les cookies sont liés à `127.0.0.1` et seraient partagés entre les ports
+dans une seule session Chrome. Arrêter chaque serveur avec Ctrl+C.
